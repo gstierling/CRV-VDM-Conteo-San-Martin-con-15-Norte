@@ -19,23 +19,24 @@
   header p{color:var(--muted);font-weight:700;font-size:15px;margin-top:2px}
 
   /* Selector de fecha */
-  .fecha-box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;align-items:center;gap:10px;margin-bottom:16px}
-  .fecha-box button{background:var(--panel2);border:1px solid var(--line);color:var(--txt);font:900 26px 'Nunito';width:56px;height:56px;border-radius:14px;cursor:pointer;flex-shrink:0}
-  .fecha-box button:active{background:var(--orange)}
-  .fecha-centro{flex:1;text-align:center;position:relative}
-  .fecha-centro .dia{font-size:15px;color:var(--teal);font-weight:800;text-transform:uppercase;letter-spacing:1px}
-  .fecha-centro .txt{font-size:clamp(20px,5.5vw,26px);font-weight:900}
-  .fecha-centro input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+  .fecha-box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:16px}
+  .fecha-linea{text-align:center;font-weight:900;color:var(--txt);margin-bottom:10px}
+  .fecha-ctrl{display:flex;gap:10px;align-items:stretch}
+  .fecha-ctrl button,.fecha-ctrl .cal{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:14px;cursor:pointer;height:52px}
+  .fecha-ctrl button{font:900 26px 'Nunito';width:60px;flex-shrink:0}
+  .fecha-ctrl button:active{background:var(--orange);color:#fff}
+  .fecha-ctrl .cal{flex:1;position:relative;display:flex;align-items:center;justify-content:center;font:800 16px 'Nunito';color:var(--teal)}
+  .fecha-ctrl .cal input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+  .fit{white-space:nowrap;overflow:hidden;display:block;width:100%}
 
   /* Ventanas */
   .ventanas{display:grid;grid-template-columns:1fr;gap:14px}
   @media(min-width:560px){.ventanas{grid-template-columns:1fr 1fr}}
   .ventana{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:18px 14px;text-align:center;cursor:pointer;transition:border-color .15s,transform .1s;box-shadow:0 2px 10px rgba(15,23,42,.06)}
   .fecha-box,.tabla,.teclado{box-shadow:0 2px 10px rgba(15,23,42,.06)}
-  .fecha-box button:active{color:#fff}
-  header p.horarios{color:var(--txt);font-size:clamp(14px,4vw,17px);font-weight:800;margin-top:4px}
-  .titulo-luz{text-align:center;font-size:clamp(18px,5vw,22px);font-weight:900;margin:0 0 12px;display:flex;align-items:center;justify-content:center;gap:10px}
-  .titulo-luz .luz{width:20px;height:20px;border-radius:50%;background:#22c55e;box-shadow:0 0 10px rgba(34,197,94,.7);flex-shrink:0}
+  header p.horarios{color:var(--txt);font-weight:800;margin-top:4px}
+  .titulo-luz{text-align:center;font-weight:900;margin:0 0 12px}
+  .titulo-luz .luz{display:inline-block;width:.85em;height:.85em;border-radius:50%;background:#22c55e;box-shadow:0 0 10px rgba(34,197,94,.7);vertical-align:-.08em;margin-right:.4em}
   header p.lugar{color:var(--orange);font-size:clamp(17px,4.8vw,21px);font-weight:900;margin-top:4px}
   .ventana:active{transform:scale(.98)}
   .ventana.activa{border-color:var(--orange);box-shadow:0 0 0 3px rgba(249,115,22,.25)}
@@ -47,10 +48,13 @@
   .ventana .hint{color:var(--muted);font-size:13px;font-weight:700}
 
   /* Teclado propio */
-  .teclado{display:none;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:12px;margin-top:14px}
-  .teclado.visible{display:block}
-  .teclado .para{text-align:center;color:var(--muted);font-weight:800;font-size:14px;margin-bottom:10px}
-  .teclado .para b{color:var(--orange)}
+  .fondo-tec{position:fixed;inset:0;background:rgba(15,23,42,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+  .fondo-tec.visible{opacity:1;pointer-events:auto}
+  .teclado{position:fixed;left:0;right:0;bottom:0;max-width:720px;margin:0 auto;background:var(--panel);border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .2s ease-out;z-index:40;box-shadow:0 -8px 30px rgba(15,23,42,.18)}
+  .teclado.visible{transform:translateY(0)}
+  .teclado .para{text-align:center;font-weight:900;font-size:clamp(17px,4.8vw,21px);margin-bottom:4px}
+  .teclado .para.pasaron{color:var(--teal)} .teclado .para.nopasaron{color:var(--red)}
+  .teclado .tec-valor{text-align:center;font-size:clamp(52px,16vw,72px);font-weight:900;line-height:1.1;margin-bottom:10px;font-variant-numeric:tabular-nums}
   .teclas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
   .teclas button{height:68px;border-radius:16px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font:900 30px 'Nunito';cursor:pointer}
   .teclas button:active{background:var(--orange);color:#fff}
@@ -88,21 +92,20 @@
 <header>
   <h1>Conteo de <span>Vehículos</span></h1>
   <p class="lugar">San Martín con 15 Norte</p>
-  <p class="horarios">9.00 a 9.10 / 10.00 a 10.10 / 11.00 a 11.10 / 11.50 a 12.00</p>
+  <p class="horarios fit" data-max="17">9.00 a 9.10 / 10.00 a 10.10 / 11.00 a 11.10 / 11.50 a 12.00</p>
   <p>CicloRecreoVía</p>
 </header>
 
 <div class="fecha-box">
-  <button id="prev" aria-label="Día anterior">‹</button>
-  <div class="fecha-centro">
-    <div class="dia" id="fDia"></div>
-    <div class="txt" id="fTxt"></div>
-    <input type="date" id="fecha">
+  <div class="fecha-linea fit" id="fTxt" data-max="26"></div>
+  <div class="fecha-ctrl">
+    <button id="prev" aria-label="Día anterior">‹</button>
+    <label class="cal">Cambiar fecha<input type="date" id="fecha"></label>
+    <button id="next" aria-label="Día siguiente">›</button>
   </div>
-  <button id="next" aria-label="Día siguiente">›</button>
 </div>
 
-<h2 class="titulo-luz"><span class="luz"></span>Por cada luz verde en lapsos de 10 minutos</h2>
+<h2 class="titulo-luz fit" data-max="22"><span class="luz"></span>Por cada luz verde en lapsos de 10 minutos</h2>
 
 <div class="ventanas">
   <div class="ventana pasaron" data-campo="pasaron">
@@ -117,8 +120,10 @@
   </div>
 </div>
 
+<div class="fondo-tec" id="fondoTec"></div>
 <div class="teclado" id="teclado">
-  <div class="para">Ingresando: <b id="paraTxt"></b></div>
+  <div class="para" id="paraTxt"></div>
+  <div class="tec-valor" id="tecValor">0</div>
   <div class="teclas">
     <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
     <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
@@ -165,8 +170,8 @@ let fechaSel = leerFechaGuardada() || hoyISO();
 function pintarFecha(){
   const [y,m,d] = fechaSel.split('-').map(Number);
   const dt = new Date(y, m-1, d);
-  $('fDia').textContent = DIAS[dt.getDay()];
-  $('fTxt').textContent = d + ' de ' + MESES[m-1] + ' ' + y;
+  $('fTxt').textContent = DIAS[dt.getDay()] + ' ' + d + ' de ' + MESES[m-1] + ' de ' + y;
+  ajustarLineas();
   $('fecha').value = fechaSel;
 }
 function moverFecha(delta){
@@ -186,7 +191,10 @@ document.querySelectorAll('.ventana').forEach(v=>{
     v.classList.add('activa');
     campoActivo = v.dataset.campo;
     $('paraTxt').textContent = campoActivo==='pasaron' ? 'Vehículos que pasaron' : 'Vehículos que no alcanzaron a pasar';
+    $('paraTxt').className = 'para ' + campoActivo;
+    pintarValores();
     $('teclado').classList.add('visible');
+    $('fondoTec').classList.add('visible');
   };
 });
 document.querySelectorAll('.teclas button').forEach(b=>{
@@ -203,6 +211,7 @@ document.querySelectorAll('.teclas button').forEach(b=>{
 });
 function cerrarTeclado(){
   $('teclado').classList.remove('visible');
+  $('fondoTec').classList.remove('visible');
   document.querySelectorAll('.ventana').forEach(x=>x.classList.remove('activa'));
   campoActivo = null;
 }
@@ -212,6 +221,7 @@ function pintarValores(){
     el.textContent = valores[c]==='' ? '0' : fmt(valores[c]);
     el.classList.toggle('vacio', valores[c]==='');
   });
+  if(campoActivo) $('tecValor').textContent = valores[campoActivo]==='' ? '0' : fmt(valores[campoActivo]);
 }
 
 /* ---------- Enviar ---------- */
@@ -267,6 +277,19 @@ function toast(msg, err){
   const t = $('toast'); t.textContent = msg; t.classList.toggle('err', !!err); t.classList.add('show');
   clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('show'), 2400);
 }
+
+$('fondoTec').onclick = cerrarTeclado;
+
+/* ---------- Textos en una sola línea ---------- */
+function ajustarLineas(){
+  document.querySelectorAll('.fit').forEach(el=>{
+    let fs = Number(el.dataset.max)||22;
+    el.style.fontSize = fs + 'px';
+    while(el.scrollWidth > el.clientWidth && fs > 9){ fs -= 0.5; el.style.fontSize = fs + 'px'; }
+  });
+}
+window.addEventListener('resize', ajustarLineas);
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(ajustarLineas);
 
 pintarFecha(); pintarValores(); cargar();
 setInterval(cargar, 30000);
