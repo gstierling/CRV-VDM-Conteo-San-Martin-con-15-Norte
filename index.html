@@ -18,34 +18,24 @@
   header h1 span{color:var(--orange)}
   header p{color:var(--muted);font-weight:700;font-size:15px;margin-top:2px}
 
-  /* Selector de fecha */
-  .fecha-box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:16px}
-  .fecha-linea{text-align:center;font-weight:900;color:var(--txt);margin-bottom:10px}
-  .fecha-ctrl{display:flex;gap:10px;align-items:stretch}
-  .fecha-ctrl button,.fecha-ctrl .cal{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:14px;cursor:pointer;height:52px}
-  .fecha-ctrl button{font:900 26px 'Nunito';width:60px;flex-shrink:0}
-  .fecha-ctrl button:active{background:var(--orange);color:#fff}
-  .fecha-ctrl .cal{flex:1;position:relative;display:flex;align-items:center;justify-content:center;font:800 16px 'Nunito';color:var(--teal)}
-  .fecha-ctrl .cal input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
   .fit{white-space:nowrap;overflow:hidden;display:block;width:100%}
 
   /* Ventanas */
-  .ventanas{display:grid;grid-template-columns:1fr;gap:14px}
-  @media(min-width:560px){.ventanas{grid-template-columns:1fr 1fr}}
-  .ventana{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:18px 14px;text-align:center;cursor:pointer;transition:border-color .15s,transform .1s;box-shadow:0 2px 10px rgba(15,23,42,.06)}
-  .fecha-box,.tabla,.teclado{box-shadow:0 2px 10px rgba(15,23,42,.06)}
+  .ventanas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ventana{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:14px 8px;text-align:center;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;transition:border-color .15s,transform .1s;box-shadow:0 2px 10px rgba(15,23,42,.06)}
+  .tabla,.teclado{box-shadow:0 2px 10px rgba(15,23,42,.06)}
   header p.horarios{color:var(--txt);font-weight:800;margin-top:4px}
   .titulo-luz{text-align:center;font-weight:900;margin:0 0 12px}
   .titulo-luz .luz{display:inline-block;width:.85em;height:.85em;border-radius:50%;background:#22c55e;box-shadow:0 0 10px rgba(34,197,94,.7);vertical-align:-.08em;margin-right:.4em}
   header p.lugar{color:var(--orange);font-size:clamp(17px,4.8vw,21px);font-weight:900;margin-top:4px}
   .ventana:active{transform:scale(.98)}
   .ventana.activa{border-color:var(--orange);box-shadow:0 0 0 3px rgba(249,115,22,.25)}
-  .ventana h2{font-size:clamp(18px,5vw,22px);font-weight:900;line-height:1.2;min-height:2.4em;display:flex;align-items:center;justify-content:center}
+  .ventana h2{font-size:clamp(15px,4.4vw,22px);font-weight:900;line-height:1.2;min-height:3.6em;display:flex;align-items:center;justify-content:center}
   .ventana.pasaron h2{color:var(--teal)}
   .ventana.nopasaron h2{color:var(--red)}
-  .ventana .valor{font-size:clamp(64px,20vw,96px);font-weight:900;line-height:1.1;margin-top:8px;font-variant-numeric:tabular-nums}
+  .ventana .valor{font-size:clamp(52px,16vw,96px);font-weight:900;line-height:1.1;margin-top:8px;font-variant-numeric:tabular-nums}
   .ventana .valor.vacio{color:#c7ced8}
-  .ventana .hint{color:var(--muted);font-size:13px;font-weight:700}
+  .ventana .hint{color:var(--muted);font-size:12px;font-weight:700}
 
   /* Teclado propio */
   .fondo-tec{position:fixed;inset:0;background:rgba(15,23,42,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
@@ -96,15 +86,6 @@
   <p>CicloRecreoVía</p>
 </header>
 
-<div class="fecha-box">
-  <div class="fecha-linea fit" id="fTxt" data-max="26"></div>
-  <div class="fecha-ctrl">
-    <button id="prev" aria-label="Día anterior">‹</button>
-    <label class="cal">Cambiar fecha<input type="date" id="fecha"></label>
-    <button id="next" aria-label="Día siguiente">›</button>
-  </div>
-</div>
-
 <h2 class="titulo-luz fit" data-max="22"><span class="luz"></span>Por cada luz verde en lapsos de 10 minutos</h2>
 
 <div class="ventanas">
@@ -154,35 +135,11 @@ const valores = { pasaron:'', nopasaron:'' };
 let campoActivo = null;
 let enviando = false;
 
-/* ---------- Fecha (se mantiene al refrescar) ---------- */
+/* ---------- Fecha = hoy ---------- */
 function hoyISO(){
   const d = new Date();
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
-function leerFechaGuardada(){
-  try{ return localStorage.getItem('crv_vehiculos_fecha'); }catch(e){ return null; }
-}
-function guardarFecha(v){
-  try{ localStorage.setItem('crv_vehiculos_fecha', v); }catch(e){}
-}
-let fechaSel = leerFechaGuardada() || hoyISO();
-
-function pintarFecha(){
-  const [y,m,d] = fechaSel.split('-').map(Number);
-  const dt = new Date(y, m-1, d);
-  $('fTxt').textContent = DIAS[dt.getDay()] + ' ' + d + ' de ' + MESES[m-1] + ' de ' + y;
-  ajustarLineas();
-  $('fecha').value = fechaSel;
-}
-function moverFecha(delta){
-  const [y,m,d] = fechaSel.split('-').map(Number);
-  const dt = new Date(y, m-1, d+delta);
-  fechaSel = dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
-  guardarFecha(fechaSel); pintarFecha(); cargar();
-}
-$('prev').onclick = () => moverFecha(-1);
-$('next').onclick = () => moverFecha(1);
-$('fecha').onchange = e => { if(e.target.value){ fechaSel = e.target.value; guardarFecha(fechaSel); pintarFecha(); cargar(); } };
 
 /* ---------- Ventanas + teclado propio ---------- */
 document.querySelectorAll('.ventana').forEach(v=>{
@@ -231,6 +188,7 @@ $('enviar').onclick = async () => {
   if(API_URL.startsWith('PEGAR')){ toast('Falta configurar la URL del Apps Script', true); return; }
   enviando = true; $('enviar').disabled = true; $('enviar').textContent = 'ENVIANDO…';
   const ahora = new Date();
+  const fechaSel = hoyISO();
   const payload = {
     fecha: fechaSel,
     dia: DIAS[new Date(...fechaSel.split('-').map((n,i)=>i===1?n-1:+n)).getDay()],
@@ -252,6 +210,7 @@ $('enviar').onclick = async () => {
 
 /* ---------- Leer registros (JSONP) ---------- */
 function cargar(){
+  const fechaSel = hoyISO();
   if(API_URL.startsWith('PEGAR')){ $('tabla').innerHTML='<div class="vacio-msg">Falta configurar la URL del Apps Script</div>'; return; }
   const cb = 'cb_' + Date.now();
   const s = document.createElement('script');
@@ -261,6 +220,7 @@ function cargar(){
   document.body.appendChild(s);
 }
 function pintarRegistros(data){
+  const fechaSel = hoyISO();
   const regs = (data && data.registros) || [];
   $('regCount').textContent = fmt(regs.length) + (regs.length===1?' registro':' registros');
   if(!regs.length){ $('tabla').innerHTML='<div class="vacio-msg">Aún no hay registros para esta fecha</div>'; return; }
@@ -291,7 +251,7 @@ function ajustarLineas(){
 window.addEventListener('resize', ajustarLineas);
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(ajustarLineas);
 
-pintarFecha(); pintarValores(); cargar();
+pintarValores(); ajustarLineas(); cargar();
 setInterval(cargar, 30000);
 </script>
 </body>
