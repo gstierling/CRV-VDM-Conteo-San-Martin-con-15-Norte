@@ -134,6 +134,7 @@ const $ = id => document.getElementById(id);
 const valores = { pasaron:'', nopasaron:'' };
 let campoActivo = null;
 let enviando = false;
+let timerAuto = null, cuenta = 0;
 
 /* ---------- Fecha = hoy ---------- */
 function hoyISO(){
@@ -179,10 +180,30 @@ function pintarValores(){
     el.classList.toggle('vacio', valores[c]==='');
   });
   if(campoActivo) $('tecValor').textContent = valores[campoActivo]==='' ? '0' : fmt(valores[campoActivo]);
+  programarEnvio();
 }
 
 /* ---------- Enviar ---------- */
-$('enviar').onclick = async () => {
+/* ---------- Envío automático: 5 s después de ingresar ambas cifras ---------- */
+function cancelarAuto(){
+  clearInterval(timerAuto); timerAuto = null;
+  if(!enviando) $('enviar').textContent = 'ENVIAR';
+}
+function programarEnvio(){
+  cancelarAuto();
+  if(enviando || valores.pasaron==='' || valores.nopasaron==='') return;
+  cuenta = 5;
+  $('enviar').textContent = 'ENVIANDO EN ' + cuenta + '…';
+  timerAuto = setInterval(()=>{
+    cuenta--;
+    if(cuenta <= 0){ cancelarAuto(); enviar(); }
+    else $('enviar').textContent = 'ENVIANDO EN ' + cuenta + '…';
+  }, 1000);
+}
+
+$('enviar').onclick = () => enviar();
+async function enviar(){
+  cancelarAuto();
   if(enviando) return;
   if(valores.pasaron==='' && valores.nopasaron===''){ toast('Ingresa al menos un número', true); return; }
   if(API_URL.startsWith('PEGAR')){ toast('Falta configurar la URL del Apps Script', true); return; }
@@ -206,7 +227,7 @@ $('enviar').onclick = async () => {
   }finally{
     enviando = false; $('enviar').disabled = false; $('enviar').textContent = 'ENVIAR';
   }
-};
+}
 
 /* ---------- Leer registros (JSONP) ---------- */
 function cargar(){
