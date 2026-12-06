@@ -74,6 +74,10 @@
   /* Registros */
   .reg-head{display:flex;justify-content:space-between;align-items:center;margin:22px 4px 10px}
   .reg-head h3{font-size:20px;font-weight:900}
+  .reg-grupo{margin-bottom:16px}
+  .reg-sub{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 4px 8px}
+  .reg-sub h4{color:var(--orange);font-size:clamp(16px,4.6vw,19px);font-weight:900}
+  .reg-sub small{color:var(--muted);font-weight:700;white-space:nowrap}
   .reg-head small{color:var(--muted);font-weight:700}
   .tabla{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
   .fila{display:grid;grid-template-columns:1.4fr 1fr 1fr;align-items:center;padding:12px 14px;border-top:1px solid var(--line);gap:6px}
@@ -152,9 +156,8 @@
 
 <div class="reg-head">
   <h3>Registros</h3>
-  <small id="regCount"></small>
 </div>
-<div class="tabla" id="tabla"><div class="vacio-msg">Cargando…</div></div>
+<div id="registros"><div class="tabla"><div class="vacio-msg">Cargando…</div></div></div>
 
 <div class="toast" id="toast"></div>
 
@@ -290,26 +293,34 @@ async function enviar(){
 /* ---------- Leer registros (JSONP) ---------- */
 function cargar(){
   const fechaSel = hoyISO();
-  if(API_URL.startsWith('PEGAR')){ $('tabla').innerHTML='<div class="vacio-msg">Falta configurar la URL del Apps Script</div>'; return; }
+  if(API_URL.startsWith('PEGAR')){ $('registros').innerHTML='<div class="tabla"><div class="vacio-msg">Falta configurar la URL del Apps Script</div></div>'; return; }
   const cb = 'cb_' + Date.now();
   const s = document.createElement('script');
   window[cb] = data => { pintarRegistros(data); delete window[cb]; s.remove(); };
   s.onerror = () => { delete window[cb]; s.remove(); };
-  s.src = API_URL + '?action=list&fecha=' + encodeURIComponent(fechaSel) + '&ubicacion=' + encodeURIComponent(ubicacion) + '&callback=' + cb;
+  s.src = API_URL + '?action=list&fecha=' + encodeURIComponent(fechaSel) + '&callback=' + cb;
   document.body.appendChild(s);
 }
 function pintarRegistros(data){
   const fechaSel = hoyISO();
   const regs = (data && data.registros) || [];
-  $('regCount').textContent = fmt(regs.length) + (regs.length===1?' registro':' registros');
-  if(!regs.length){ $('tabla').innerHTML='<div class="vacio-msg">Aún no hay registros para esta fecha</div>'; return; }
   const [y,m,d] = fechaSel.split('-').map(Number);
   const fTxt = String(d).padStart(2,'0')+'-'+String(m).padStart(2,'0')+'-'+y;
-  let h = '<div class="fila cab"><div>Fecha</div><div class="p">Pasaron</div><div class="np">No alcanzaron</div></div>';
-  regs.slice().reverse().forEach(r=>{
-    h += `<div class="fila"><div class="f">${fTxt}<small>${r.dia||''} · ${r.hora||''}</small></div><div class="p">${fmt(r.pasaron)}</div><div class="np">${fmt(r.nopasaron)}</div></div>`;
+  let html = '';
+  UBICACIONES.forEach(u=>{
+    const lista = regs.filter(r => String(r.ubicacion) === u);
+    html += `<div class="reg-grupo"><div class="reg-sub"><h4>${u}</h4><small>${fmt(lista.length)} ${lista.length===1?'registro':'registros'}</small></div><div class="tabla">`;
+    if(!lista.length){
+      html += '<div class="vacio-msg">Aún no hay registros hoy</div>';
+    }else{
+      html += '<div class="fila cab"><div>Fecha</div><div class="p">Pasaron</div><div class="np">No alcanzaron</div></div>';
+      lista.slice().reverse().forEach(r=>{
+        html += `<div class="fila"><div class="f">${fTxt}<small>${r.dia||''} · ${r.hora||''}</small></div><div class="p">${fmt(r.pasaron)}</div><div class="np">${fmt(r.nopasaron)}</div></div>`;
+      });
+    }
+    html += '</div></div>';
   });
-  $('tabla').innerHTML = h;
+  $('registros').innerHTML = html;
 }
 
 function toast(msg, err){
