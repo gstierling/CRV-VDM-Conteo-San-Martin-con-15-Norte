@@ -24,10 +24,25 @@
   .ventanas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .ventana{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:14px 8px;text-align:center;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;transition:border-color .15s,transform .1s;box-shadow:0 2px 10px rgba(15,23,42,.06)}
   .tabla,.teclado{box-shadow:0 2px 10px rgba(15,23,42,.06)}
-  header p.horarios{color:var(--txt);font-weight:800;margin-top:4px}
+  .horarios-box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:14px;box-shadow:0 2px 10px rgba(15,23,42,.06)}
+  .horarios-box .h-item + .h-item{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+  .horarios-box .h-lugar{color:var(--orange);font-weight:900;text-align:center}
+  .horarios-box .h-horas{color:var(--txt);font-weight:800;text-align:center}
+
+  /* Selector de ubicación (propio, mismo estilo del formulario) */
+  .selector{position:relative;margin-bottom:12px}
+  .sel-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border:2px solid var(--orange);border-radius:16px;padding:0 16px;height:60px;font:900 clamp(18px,5vw,22px) 'Nunito',sans-serif;color:var(--txt);cursor:pointer;box-shadow:0 2px 10px rgba(15,23,42,.06)}
+  .sel-btn small{display:block;font-size:11px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.5px;text-align:left}
+  .sel-btn .flecha{color:var(--orange);font-size:22px;transition:transform .2s}
+  .selector.abierto .sel-btn .flecha{transform:rotate(180deg)}
+  .sel-lista{display:none;position:absolute;left:0;right:0;top:66px;background:var(--panel);border:2px solid var(--orange);border-radius:16px;overflow:hidden;z-index:20;box-shadow:0 10px 30px rgba(15,23,42,.15)}
+  .selector.abierto .sel-lista{display:block}
+  .sel-op{padding:16px;font:800 clamp(17px,4.8vw,20px) 'Nunito',sans-serif;color:var(--txt);cursor:pointer;border-top:1px solid var(--line)}
+  .sel-op:first-child{border-top:none}
+  .sel-op.activa{background:rgba(249,115,22,.1);color:var(--orange)}
+  .sel-op:active{background:var(--orange);color:#fff}
   .titulo-luz{text-align:center;font-weight:900;margin:0 0 12px}
   .titulo-luz .luz{display:inline-block;width:.85em;height:.85em;border-radius:50%;background:#22c55e;box-shadow:0 0 10px rgba(34,197,94,.7);vertical-align:-.08em;margin-right:.4em}
-  header p.lugar{color:var(--orange);font-size:clamp(17px,4.8vw,21px);font-weight:900;margin-top:4px}
   .ventana:active{transform:scale(.98)}
   .ventana.activa{border-color:var(--orange);box-shadow:0 0 0 3px rgba(249,115,22,.25)}
   .ventana h2{font-size:clamp(15px,4.4vw,22px);font-weight:900;line-height:1.2;min-height:3.6em;display:flex;align-items:center;justify-content:center}
@@ -46,13 +61,13 @@
   .teclado .para.pasaron{color:var(--teal)} .teclado .para.nopasaron{color:var(--red)}
   .teclado .tec-valor{text-align:center;font-size:clamp(52px,16vw,72px);font-weight:900;line-height:1.1;margin-bottom:10px;font-variant-numeric:tabular-nums}
   .teclas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-  .teclas button{height:68px;border-radius:16px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font:900 30px 'Nunito';cursor:pointer}
+  .teclas button{height:68px;border-radius:16px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font:900 30px 'Nunito',sans-serif;cursor:pointer}
   .teclas button:active{background:var(--orange);color:#fff}
   .teclas .ok{background:var(--teal);color:#fff;border-color:var(--teal);font-size:24px}
   .teclas .borrar{font-size:26px;color:var(--orange)}
 
   /* Enviar */
-  .enviar{display:block;width:100%;margin-top:16px;height:72px;border:none;border-radius:20px;background:var(--orange);color:#fff;font:900 26px 'Nunito';letter-spacing:2px;cursor:pointer;box-shadow:0 6px 20px rgba(249,115,22,.35)}
+  .enviar{display:block;width:100%;margin-top:16px;height:72px;border:none;border-radius:20px;background:var(--orange);color:#fff;font:900 26px 'Nunito',sans-serif;letter-spacing:2px;cursor:pointer;box-shadow:0 6px 20px rgba(249,115,22,.35)}
   .enviar:active{transform:scale(.98)}
   .enviar:disabled{opacity:.5}
 
@@ -82,9 +97,29 @@
 <header>
   <h1>Conteo de <span>Vehículos</span></h1>
   <p>CicloRecreoVía</p>
-  <p class="lugar">San Martín con 15 Norte</p>
-  <p class="horarios fit" data-max="17">9.00 a 9.10 / 10.00 a 10.10 / 11.00 a 11.10 / 11.50 a 12.00</p>
 </header>
+
+<div class="horarios-box">
+  <div class="h-item">
+    <div class="h-lugar fit" data-max="18">San Martín con 15 Norte</div>
+    <div class="h-horas fit" data-max="17">9.00 a 9.10 / 10.00 a 10.10 / 11.00 a 11.10 / 11.50 a 12.00</div>
+  </div>
+  <div class="h-item">
+    <div class="h-lugar fit" data-max="18">Libertad con 7 Norte</div>
+    <div class="h-horas fit" data-max="17">9.30 a 9.40 / 10.30 a 10.40 / 11.30 a 11.40 / 12.20 a 12.30</div>
+  </div>
+</div>
+
+<div class="selector" id="selector">
+  <button class="sel-btn" id="selBtn" type="button">
+    <span><small>Ubicación</small><span id="selTxt"></span></span>
+    <span class="flecha">▾</span>
+  </button>
+  <div class="sel-lista" id="selLista">
+    <div class="sel-op" data-v="San Martín con 15 Norte">San Martín con 15 Norte</div>
+    <div class="sel-op" data-v="Libertad con 7 Norte">Libertad con 7 Norte</div>
+  </div>
+</div>
 
 <h2 class="titulo-luz fit" data-max="22"><span class="luz"></span>Durante 10 minutos, por cada luz verde</h2>
 
@@ -141,6 +176,28 @@ function hoyISO(){
   const d = new Date();
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
+
+/* ---------- Selector de ubicación (se mantiene al refrescar) ---------- */
+const UBICACIONES = ['San Martín con 15 Norte','Libertad con 7 Norte'];
+let ubicacion = UBICACIONES[0];
+try{ const g = localStorage.getItem('crv_vehiculos_ubicacion'); if(UBICACIONES.includes(g)) ubicacion = g; }catch(e){}
+function pintarUbicacion(){
+  $('selTxt').textContent = ubicacion;
+  document.querySelectorAll('.sel-op').forEach(o=>o.classList.toggle('activa', o.dataset.v===ubicacion));
+}
+$('selBtn').onclick = e => { e.stopPropagation(); $('selector').classList.toggle('abierto'); };
+document.querySelectorAll('.sel-op').forEach(o=>{
+  o.onclick = e => {
+    e.stopPropagation();
+    if(ubicacion !== o.dataset.v){
+      ubicacion = o.dataset.v;
+      try{ localStorage.setItem('crv_vehiculos_ubicacion', ubicacion); }catch(e){}
+      pintarUbicacion(); cargar();
+    }
+    $('selector').classList.remove('abierto');
+  };
+});
+document.addEventListener('click', ()=> $('selector').classList.remove('abierto'));
 
 /* ---------- Ventanas + teclado propio ---------- */
 document.querySelectorAll('.ventana').forEach(v=>{
@@ -212,6 +269,7 @@ async function enviar(){
   const fechaSel = hoyISO();
   const payload = {
     fecha: fechaSel,
+    ubicacion: ubicacion,
     dia: DIAS[new Date(...fechaSel.split('-').map((n,i)=>i===1?n-1:+n)).getDay()],
     hora: ahora.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}),
     pasaron: Number(valores.pasaron||0),
@@ -237,7 +295,7 @@ function cargar(){
   const s = document.createElement('script');
   window[cb] = data => { pintarRegistros(data); delete window[cb]; s.remove(); };
   s.onerror = () => { delete window[cb]; s.remove(); };
-  s.src = API_URL + '?action=list&fecha=' + encodeURIComponent(fechaSel) + '&callback=' + cb;
+  s.src = API_URL + '?action=list&fecha=' + encodeURIComponent(fechaSel) + '&ubicacion=' + encodeURIComponent(ubicacion) + '&callback=' + cb;
   document.body.appendChild(s);
 }
 function pintarRegistros(data){
@@ -272,7 +330,7 @@ function ajustarLineas(){
 window.addEventListener('resize', ajustarLineas);
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(ajustarLineas);
 
-pintarValores(); ajustarLineas(); cargar();
+pintarUbicacion(); pintarValores(); ajustarLineas(); cargar();
 setInterval(cargar, 30000);
 </script>
 </body>
