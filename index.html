@@ -79,13 +79,14 @@
   .reg-sub{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 4px 8px}
   .reg-sub h4{color:var(--orange);font-size:clamp(16px,4.6vw,19px);font-weight:900}
   .reg-sub small{color:var(--muted);font-weight:700;white-space:nowrap}
-  .reg-head small{color:var(--muted);font-weight:700}
+  .reg-head{flex-direction:column;align-items:flex-start !important;gap:2px}
+  .reg-head small{color:var(--orange);font-weight:900;font-size:clamp(15px,4.4vw,18px)}
   .tabla{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
   .fila{display:grid;grid-template-columns:1.4fr 1fr 1fr;align-items:center;padding:12px 14px;border-top:1px solid var(--line);gap:6px}
   .fila:first-child{border-top:none}
   .fila.cab{background:var(--panel2);color:var(--muted);font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.5px}
   .fila .f{font-weight:800;font-size:15px}
-  .fila .f small{display:block;color:var(--muted);font-weight:700;font-size:13px}
+  .fila .f small{display:block;white-space:nowrap;color:var(--muted);font-weight:700;font-size:13px}
   .fila .p,.fila .np{text-align:center;font-size:26px;font-weight:900;font-variant-numeric:tabular-nums}
   .fila.cab .p,.fila.cab .np{font-size:12px}
   .fila .p{color:var(--teal)} .fila .np{color:var(--orange)}
@@ -188,6 +189,7 @@
 
 <div class="reg-head">
   <h3>Registros</h3>
+  <small id="regFecha">Hoy</small>
 </div>
 <div id="registros"><div class="tabla"><div class="vacio-msg">Cargando…</div></div></div>
 
@@ -209,7 +211,6 @@
     <button id="domNext">Siguiente ›</button>
     <div class="dom-lista" id="domLista"></div>
   </div>
-  <div id="registrosDom"><div class="tabla"><div class="vacio-msg">Cargando…</div></div></div>
   <div style="text-align:center"><button class="cerrar-panel" id="cerrarPanel">Cerrar</button></div>
 </div>
 
@@ -355,10 +356,12 @@ function pedirRegistros(fechaISO, alRecibir){
 }
 function cargar(){
   if(API_URL.startsWith('PEGAR')){ $('registros').innerHTML='<div class="tabla"><div class="vacio-msg">Falta configurar la URL del Apps Script</div></div>'; return; }
+  if(panelAbierto){ cargarDomingo(); return; }
   const hoy = hoyISO();
-  pedirRegistros(hoy, data => pintarRegistros(data, hoy, 'registros', 'Aún no hay registros hoy'));
-  if(panelAbierto) cargarDomingo();
+  $('regFecha').textContent = 'Hoy';
+  pedirRegistros(hoy, data => { if(!panelAbierto) pintarRegistros(data, hoy, 'registros', 'Aún no hay registros hoy'); });
 }
+function normalizar(t){ return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase(); }
 function pintarRegistros(data, fechaSel, destino, vacioTxt){
   fechaSel = fechaSel || hoyISO(); destino = destino || 'registros'; vacioTxt = vacioTxt || 'Aún no hay registros hoy';
   const regs = (data && data.registros) || [];
@@ -366,7 +369,7 @@ function pintarRegistros(data, fechaSel, destino, vacioTxt){
   const fTxt = String(d).padStart(2,'0')+'-'+String(m).padStart(2,'0')+'-'+y;
   let html = '';
   UBICACIONES.forEach(u=>{
-    const lista = regs.filter(r => String(r.ubicacion) === u);
+    const lista = regs.filter(r => normalizar(r.ubicacion) === normalizar(u));
     html += `<div class="reg-grupo"><div class="reg-sub"><h4>${u}</h4><small>${fmt(lista.length)} ${lista.length===1?'registro':'registros'}</small></div><div class="tabla">`;
     if(!lista.length){
       html += `<div class="vacio-msg">${vacioTxt}</div>`;
@@ -404,10 +407,12 @@ function abrirPanel(){
   pintarDomingo(); cargarDomingo();
   setTimeout(()=> $('panelDom').scrollIntoView({behavior:'smooth', block:'start'}), 50);
 }
+function irARegistros(){ setTimeout(()=> document.querySelector('.reg-head').scrollIntoView({behavior:'smooth', block:'start'}), 60); }
 $('cerrarPanel').onclick = () => {
   panelAbierto = false;
   try{ sessionStorage.removeItem('crv_vehiculos_panel'); }catch(e){}
   $('panelDom').classList.remove('visible');
+  cargar();
 };
 
 /* ---------- Selector de domingos (se mantiene al refrescar) ---------- */
@@ -430,7 +435,7 @@ function elegirDomingo(iso){
   domingoSel = iso;
   try{ localStorage.setItem('crv_vehiculos_domingo', iso); }catch(e){}
   $('domLista').classList.remove('abierta');
-  pintarDomingo(); cargarDomingo();
+  pintarDomingo(); cargarDomingo(); irARegistros();
 }
 function pintarDomingo(){
   $('domTxt').textContent = textoDomingo(domingoSel);
@@ -448,7 +453,8 @@ function pintarDomingo(){
 }
 function cargarDomingo(){
   const iso = domingoSel;
-  pedirRegistros(iso, data => { if(iso===domingoSel) pintarRegistros(data, iso, 'registrosDom', 'Sin registros ese domingo'); });
+  $('regFecha').textContent = textoDomingo(iso);
+  pedirRegistros(iso, data => { if(panelAbierto && iso===domingoSel) pintarRegistros(data, iso, 'registros', 'Sin registros ese domingo'); });
 }
 $('domPrev').onclick = () => moverDomingo(-1);
 $('domNext').onclick = () => moverDomingo(1);
