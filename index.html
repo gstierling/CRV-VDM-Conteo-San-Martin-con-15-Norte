@@ -106,11 +106,11 @@
 
 <div class="horarios-box">
   <div class="h-item">
-    <div class="h-lugar fit" data-max="18">San Martín con 15 Norte</div>
+    <div class="h-lugar fit" data-max="18">JORGE MONTT con 15 Norte</div>
     <div class="h-horas fit" data-max="18" data-grupo="horas">9.00 a 9.10<span class="sep"></span>10.00 a 10.10<span class="sep"></span>11.00 a 11.10<span class="sep"></span>11.50 a 12.00</div>
   </div>
   <div class="h-item">
-    <div class="h-lugar fit" data-max="18">Libertad con 7 Norte</div>
+    <div class="h-lugar fit" data-max="18">LIBERTAD con 7 Norte</div>
     <div class="h-horas fit" data-max="18" data-grupo="horas">9.30 a 9.40<span class="sep"></span>10.30 a 10.40<span class="sep"></span>11.30 a 11.40</div>
   </div>
 </div>
@@ -121,8 +121,8 @@
     <span class="flecha">▾</span>
   </button>
   <div class="sel-lista" id="selLista">
-    <div class="sel-op" data-v="San Martín con 15 Norte">San Martín con 15 Norte</div>
-    <div class="sel-op" data-v="Libertad con 7 Norte">Libertad con 7 Norte</div>
+    <div class="sel-op" data-v="JORGE MONTT con 15 Norte">JORGE MONTT con 15 Norte</div>
+    <div class="sel-op" data-v="LIBERTAD con 7 Norte">LIBERTAD con 7 Norte</div>
   </div>
 </div>
 
@@ -182,7 +182,7 @@ function hoyISO(){
 }
 
 /* ---------- Selector de ubicación (se mantiene al refrescar) ---------- */
-const UBICACIONES = ['San Martín con 15 Norte','Libertad con 7 Norte'];
+const UBICACIONES = ['JORGE MONTT con 15 Norte','LIBERTAD con 7 Norte'];
 let ubicacion = UBICACIONES[0];
 try{ const g = localStorage.getItem('crv_vehiculos_ubicacion'); if(UBICACIONES.includes(g)) ubicacion = g; }catch(e){}
 function pintarUbicacion(){
