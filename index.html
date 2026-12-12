@@ -357,8 +357,14 @@ function pedirRegistros(fechaISO, alRecibir){
 function cargar(){
   if(API_URL.startsWith('PEGAR')){ $('registros').innerHTML='<div class="tabla"><div class="vacio-msg">Falta configurar la URL del Apps Script</div></div>'; return; }
   if(panelAbierto){ cargarDomingo(); return; }
+  // Sin clave: solo los registros del domingo en curso; otro día, vacío
   const hoy = hoyISO();
-  $('regFecha').textContent = 'Hoy';
+  if(fechaDe(hoy).getDay() !== 0){
+    $('regFecha').textContent = 'Hoy';
+    pintarRegistros({registros:[]}, hoy, 'registros', 'Sin registros');
+    return;
+  }
+  $('regFecha').textContent = 'Hoy, ' + textoDomingo(hoy).toLowerCase();
   pedirRegistros(hoy, data => { if(!panelAbierto) pintarRegistros(data, hoy, 'registros', 'Aún no hay registros hoy'); });
 }
 function normalizar(t){ return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase(); }
